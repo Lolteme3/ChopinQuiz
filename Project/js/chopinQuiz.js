@@ -357,52 +357,59 @@ async function refreshTracksUI() {
         content.appendChild(childList);
       }
 
-      node.tracks.forEach(t => {
-        const item = document.createElement("div");
-        item.className = "track-item";
+      node.tracks
+        .slice()
+        .sort((a, b) =>
+          (a.opus || "").localeCompare(b.opus || "", "ru", { numeric: true, sensitivity: "base" }) ||
+          (a.num || "").localeCompare(b.num || "", "ru", { numeric: true, sensitivity: "base" }) ||
+          a.name.localeCompare(b.name, "ru", { numeric: true, sensitivity: "base" })
+        )
+        .forEach(t => {
+          const item = document.createElement("div");
+          item.className = "track-item";
 
-        const nameSpan = document.createElement("div");
-        nameSpan.className = "track-name";
-        nameSpan.textContent = t.name;
+          const nameSpan = document.createElement("div");
+          nameSpan.className = "track-name";
+          nameSpan.textContent = t.name;
 
-        const metaDiv = document.createElement("div");
-        metaDiv.className = "track-meta";
+          const metaDiv = document.createElement("div");
+          metaDiv.className = "track-meta";
 
-        const select = document.createElement("select");
-        GENRES.forEach(g => {
-          const opt = document.createElement("option");
-          opt.value = g;
-          opt.textContent = g;
-          if (t.genre === g) opt.selected = true;
-          select.appendChild(opt);
+          const select = document.createElement("select");
+          GENRES.forEach(g => {
+            const opt = document.createElement("option");
+            opt.value = g;
+            opt.textContent = g;
+            if (t.genre === g) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.onchange = async () => {
+            t.genre = select.value;
+            await updateTrackInDB(t);
+          };
+
+          const opInput = document.createElement("input");
+          opInput.placeholder = "Op.";
+          opInput.title = "Опус";
+          opInput.value = t.opus || "";
+          opInput.onchange = async () => {
+            t.opus = opInput.value.trim().toLowerCase();
+            await updateTrackInDB(t);
+          };
+
+          const numInput = document.createElement("input");
+          numInput.placeholder = "No.";
+          numInput.title = "Номер";
+          numInput.value = t.num || "";
+          numInput.onchange = async () => {
+            t.num = numInput.value.trim();
+            await updateTrackInDB(t);
+          };
+
+          metaDiv.append(select, opInput, numInput);
+          item.append(nameSpan, metaDiv);
+          content.appendChild(item);
         });
-        select.onchange = async () => {
-          t.genre = select.value;
-          await updateTrackInDB(t);
-        };
-
-        const opInput = document.createElement("input");
-        opInput.placeholder = "Op.";
-        opInput.title = "Опус";
-        opInput.value = t.opus || "";
-        opInput.onchange = async () => {
-          t.opus = opInput.value.trim().toLowerCase();
-          await updateTrackInDB(t);
-        };
-
-        const numInput = document.createElement("input");
-        numInput.placeholder = "No.";
-        numInput.title = "Номер";
-        numInput.value = t.num || "";
-        numInput.onchange = async () => {
-          t.num = numInput.value.trim();
-          await updateTrackInDB(t);
-        };
-
-        metaDiv.append(select, opInput, numInput);
-        item.append(nameSpan, metaDiv);
-        content.appendChild(item);
-      });
       folder.append(summary, content);
       return folder;
   }
@@ -590,7 +597,7 @@ document.addEventListener("keydown", (e) => {
 
 document.getElementById("startRunBtn").onclick = () => {
   if (tracks.length === 0) {
-    alert("Сначала загрузите хотя бы пару MP3-файлов!");
+    alert("Сначала загрузите хотя бы пару MP3-файлов Шопена!");
     return;
   }
   if (getEligibleTracks().length === 0) {
