@@ -54,15 +54,19 @@ function parseFilename(filename) {
 
 const DB_NAME = "ChopinQuizProDB";
 const STORE_NAME = "tracks";
+const FOLDER_STORE_NAME = "folders";
 let db;
 
 function initDB() {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1);
+    const req = indexedDB.open(DB_NAME, 2);
     req.onupgradeneeded = (e) => {
       const database = e.target.result;
       if (!database.objectStoreNames.contains(STORE_NAME)) {
         database.createObjectStore(STORE_NAME, { keyPath: "id", autoIncrement: true });
+      }
+      if (!database.objectStoreNames.contains(FOLDER_STORE_NAME)) {
+        database.createObjectStore(FOLDER_STORE_NAME, { keyPath: "path" });
       }
     };
     req.onsuccess = (e) => { db = e.target.result; resolve(db); };
@@ -96,13 +100,31 @@ function updateTrackInDB(track) {
 
 function clearAllTracksDB() {
   return new Promise((resolve) => {
-    const tx = db.transaction(STORE_NAME, "readwrite");
+    const tx = db.transaction([STORE_NAME, FOLDER_STORE_NAME], "readwrite");
     tx.objectStore(STORE_NAME).clear();
+    tx.objectStore(FOLDER_STORE_NAME).clear();
+    tx.oncomplete = () => resolve();
+  });
+}
+
+function getAllFolderSettings() {
+  return new Promise((resolve) => {
+    const tx = db.transaction(FOLDER_STORE_NAME, "readonly");
+    const req = tx.objectStore(FOLDER_STORE_NAME).getAll();
+    req.onsuccess = () => resolve(req.result);
+  });
+}
+
+function updateFolderSetting(setting) {
+  return new Promise((resolve) => {
+    const tx = db.transaction(FOLDER_STORE_NAME, "readwrite");
+    tx.objectStore(FOLDER_STORE_NAME).put(setting);
     tx.oncomplete = () => resolve();
   });
 }
 
 let tracks = [];
+let folderSettings = new Map();
 let currentTrack = null;
 let currentUrl = null;
 let snippetStart = 0;
@@ -241,66 +263,198 @@ document.addEventListener("click", event => {
 
 async function refreshTracksUI() {
   tracks = await getAllTracks();
-  trackCountEl.textContent = tracks.length;
+  folderSettings = new Map((await getAllFolderSettings()).map(setting => [setting.path, setting]));
+  trackCountEl.textContent = getEligibleTracks().length;
   const listEl = document.getElementById("trackList");
   listEl.innerHTML = "";
 
-  tracks.forEach(t => {
-    const item = document.createElement("div");
-    item.className = "track-item";
-
-    const nameSpan = document.createElement("div");
-    nameSpan.className = "track-name";
-    nameSpan.textContent = t.name;
-
-    const metaDiv = document.createElement("div");
-    metaDiv.className = "track-meta";
-
-    const select = document.createElement("select");
-    GENRES.forEach(g => {
-      const opt = document.createElement("option");
-      opt.value = g;
-      opt.textContent = g;
-      if (t.genre === g) opt.selected = true;
-      select.appendChild(opt);
+  const root = { path: "", name: "", children: new Map(), tracks: [] };
+  tracks.forEach(track => {
+    const path = track.folderPath || "";
+    let current = root;
+    let currentPath = "";
+    path.split("/").filter(Boolean).forEach(name => {
+      currentPath = currentPath ? `${currentPath}/${name}` : name;
+      if (!current.children.has(name)) {
+        current.children.set(name, { path: currentPath, name, children: new Map(), tracks: [] });
+      }
+      current = current.children.get(name);
     });
-    select.onchange = async () => {
-      t.genre = select.value;
-      await updateTrackInDB(t);
-    };
+    current.tracks.push(track);
+  });
 
-    const opInput = document.createElement("input");
-    opInput.placeholder = "Op.";
-    opInput.title = "Опус";
-    opInput.value = t.opus || "";
-    opInput.onchange = async () => {
-      t.opus = opInput.value.trim().toLowerCase();
-      await updateTrackInDB(t);
-    };
+  function renderFolder(node) {
+      const path = node.path;
+      const setting = folderSettings.get(path) || { path, enabled: true, solo: false };
+      const folder = document.createElement("details");
+      folder.className = "folder-group";
+      folder.dataset.path = path;
+      folder.open = setting.expanded ?? true;
 
-    const numInput = document.createElement("input");
-    numInput.placeholder = "No.";
-    numInput.title = "Номер";
-    numInput.value = t.num || "";
-    numInput.onchange = async () => {
-      t.num = numInput.value.trim();
-      await updateTrackInDB(t);
-    };
+      const summary = document.createElement("summary");
+      summary.className = "folder-summary";
+      folder.addEventListener("toggle", async () => {
+        setting.expanded = folder.open;
+        folderSettings.set(path, setting);
+        await updateFolderSetting(setting);
+      });
 
-    metaDiv.append(select, opInput, numInput);
-    item.append(nameSpan, metaDiv);
-    listEl.appendChild(item);
+      const folderTitle = document.createElement("span");
+      folderTitle.className = "folder-title";
+      folderTitle.textContent = node.children.size > 0 ? "▰" : "♫";
+      folderTitle.setAttribute("aria-hidden", "true");
+      const folderName = document.createElement("span");
+      folderName.className = "folder-path";
+      folderName.textContent = node.name || "Без папки";
+      const folderCount = document.createElement("span");
+      folderCount.className = "folder-count";
+      folderCount.textContent = `${countTracks(node)} тр.`;
+      const controls = document.createElement("span");
+      controls.className = "folder-controls";
+
+      const enabledButton = document.createElement("button");
+      enabledButton.type = "button";
+      enabledButton.className = `folder-toggle${setting.enabled ? " is-enabled" : ""}`;
+      enabledButton.textContent = setting.enabled ? "В очереди" : "Выключена";
+      enabledButton.setAttribute("aria-pressed", String(setting.enabled));
+      enabledButton.title = setting.enabled ? "Исключить папку из очереди" : "Добавить папку в очередь";
+      enabledButton.onclick = async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        setting.enabled = !setting.enabled;
+        folderSettings.set(path, setting);
+        await updateFolderSetting(setting);
+        await refreshTracksUI();
+      };
+
+      const soloButton = document.createElement("button");
+      soloButton.type = "button";
+      soloButton.className = `folder-solo${setting.solo ? " is-solo" : ""}`;
+      soloButton.textContent = "Solo";
+      soloButton.setAttribute("aria-pressed", String(setting.solo));
+      soloButton.title = setting.solo ? "Отключить Solo для папки" : "Оставить в очереди только выбранные Solo-папки";
+      soloButton.onclick = async event => {
+        event.preventDefault();
+        event.stopPropagation();
+        setting.solo = !setting.solo;
+        folderSettings.set(path, setting);
+        await updateFolderSetting(setting);
+        await refreshTracksUI();
+      };
+      controls.append(enabledButton, soloButton);
+      summary.append(folderTitle, folderName, folderCount, controls);
+
+      const content = document.createElement("div");
+      content.className = "folder-tracks";
+      folder.classList.toggle("is-excluded", !isFolderEligible(path));
+
+      const children = Array.from(node.children.values())
+        .sort((a, b) => a.name.localeCompare(b.name, "ru", { numeric: true, sensitivity: "base" }));
+      if (children.length > 0) {
+        const childList = document.createElement("div");
+        childList.className = "folder-children";
+        children.forEach(child => childList.appendChild(renderFolder(child)));
+        content.appendChild(childList);
+      }
+
+      node.tracks.forEach(t => {
+        const item = document.createElement("div");
+        item.className = "track-item";
+
+        const nameSpan = document.createElement("div");
+        nameSpan.className = "track-name";
+        nameSpan.textContent = t.name;
+
+        const metaDiv = document.createElement("div");
+        metaDiv.className = "track-meta";
+
+        const select = document.createElement("select");
+        GENRES.forEach(g => {
+          const opt = document.createElement("option");
+          opt.value = g;
+          opt.textContent = g;
+          if (t.genre === g) opt.selected = true;
+          select.appendChild(opt);
+        });
+        select.onchange = async () => {
+          t.genre = select.value;
+          await updateTrackInDB(t);
+        };
+
+        const opInput = document.createElement("input");
+        opInput.placeholder = "Op.";
+        opInput.title = "Опус";
+        opInput.value = t.opus || "";
+        opInput.onchange = async () => {
+          t.opus = opInput.value.trim().toLowerCase();
+          await updateTrackInDB(t);
+        };
+
+        const numInput = document.createElement("input");
+        numInput.placeholder = "No.";
+        numInput.title = "Номер";
+        numInput.value = t.num || "";
+        numInput.onchange = async () => {
+          t.num = numInput.value.trim();
+          await updateTrackInDB(t);
+        };
+
+        metaDiv.append(select, opInput, numInput);
+        item.append(nameSpan, metaDiv);
+        content.appendChild(item);
+      });
+      folder.append(summary, content);
+      return folder;
+  }
+
+  function countTracks(node) {
+    return node.tracks.length + Array.from(node.children.values()).reduce((count, child) => count + countTracks(child), 0);
+  }
+
+  if (root.tracks.length > 0) {
+    listEl.appendChild(renderFolder({ ...root, children: new Map() }));
+  }
+  Array.from(root.children.values())
+    .sort((a, b) => a.name.localeCompare(b.name, "ru", { numeric: true, sensitivity: "base" }))
+    .forEach(child => listEl.appendChild(renderFolder(child)));
+  updateFolderStickyOffsets(listEl);
+}
+
+function updateFolderStickyOffsets(listEl) {
+  listEl.querySelectorAll(".folder-group").forEach(folder => {
+    let top = 0;
+    let depth = 0;
+    let ancestor = folder.parentElement.closest(".folder-group");
+    while (ancestor) {
+      const summary = ancestor.querySelector(":scope > .folder-summary");
+      if (summary) {
+        top += summary.offsetHeight + ancestor.clientTop;
+        depth++;
+      }
+      ancestor = ancestor.parentElement.closest(".folder-group");
+    }
+    const summary = folder.querySelector(":scope > .folder-summary");
+    summary.style.top = `${top}px`;
+    summary.style.zIndex = String(1000 - depth);
   });
 }
 
+window.addEventListener("resize", () => {
+  requestAnimationFrame(() => updateFolderStickyOffsets(document.getElementById("trackList")));
+});
+
 document.getElementById("uploadBtn").onclick = () => document.getElementById("fileInput").click();
-document.getElementById("fileInput").onchange = async (e) => {
+document.getElementById("uploadFolderBtn").onclick = () => document.getElementById("folderInput").click();
+async function importFiles(e) {
   const files = Array.from(e.target.files);
   for (const file of files) {
-    const parsed = parseFilename(file.name);
+    const relativePath = e.target.id === "folderInput" ? file.webkitRelativePath || "" : "";
+    const folderPath = relativePath.split("/").slice(0, -1).join("/");
+    const parsed = parseFilename(`${folderPath} ${file.name}`);
     await addTrackToDB({
       name: file.name,
       blob: file,
+      folderPath,
       genre: parsed.genre,
       opus: parsed.opus,
       num: parsed.num
@@ -308,7 +462,9 @@ document.getElementById("fileInput").onchange = async (e) => {
   }
   e.target.value = "";
   await refreshTracksUI();
-};
+}
+document.getElementById("fileInput").onchange = importFiles;
+document.getElementById("folderInput").onchange = importFiles;
 
 document.getElementById("clearDbBtn").onclick = async () => {
   if (!confirm("Удалить все загруженные MP3 из базы?")) return;
@@ -434,7 +590,11 @@ document.addEventListener("keydown", (e) => {
 
 document.getElementById("startRunBtn").onclick = () => {
   if (tracks.length === 0) {
-    alert("Сначала загрузите хотя бы пару MP3-файлов Шопена!");
+    alert("Сначала загрузите хотя бы пару MP3-файлов!");
+    return;
+  }
+  if (getEligibleTracks().length === 0) {
+    alert("Нет папок, включенных в очередь. Включите папку или отключите Solo.");
     return;
   }
   streak = 0;
@@ -455,6 +615,34 @@ function endRun() {
 document.getElementById("stopRunBtn").onclick = endRun;
 document.getElementById("nextRoundBtn").onclick = nextRound;
 
+function getEligibleTracks() {
+  const soloPaths = new Set(
+    Array.from(folderSettings.entries())
+      .filter(([, setting]) => setting.solo)
+      .map(([path]) => path)
+  );
+  return tracks.filter(track => isFolderEligible(track.folderPath || "", soloPaths));
+}
+
+function isFolderEligible(path, soloPaths = new Set(
+  Array.from(folderSettings.entries())
+    .filter(([, setting]) => setting.solo)
+    .map(([folderPath]) => folderPath)
+)) {
+  let ancestor = "";
+  const segments = path.split("/").filter(Boolean);
+  const paths = segments.length === 0 ? [""] : [];
+  segments.forEach(segment => {
+    ancestor = ancestor ? `${ancestor}/${segment}` : segment;
+    paths.push(ancestor);
+  });
+  if (paths.some(folderPath => folderSettings.get(folderPath)?.enabled === false)) return false;
+  if (soloPaths.size === 0) return true;
+  return Array.from(soloPaths).some(soloPath =>
+    path === soloPath || (soloPath === "" ? path === "" : path.startsWith(`${soloPath}/`))
+  );
+}
+
 function nextRound() {
   stopAudioLoop();
   answered = false;
@@ -474,10 +662,16 @@ function nextRound() {
   document.getElementById("resultBanner").style.display = "none";
   document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("selected"));
   updateProgressUI(0);
-  let pool = tracks.filter(t => !usedTrackIds.has(t.id));
+  const eligibleTracks = getEligibleTracks();
+  if (eligibleTracks.length === 0) {
+    alert("Нет папок, включенных в очередь. Включите папку или отключите Solo.");
+    endRun();
+    return;
+  }
+  let pool = eligibleTracks.filter(t => !usedTrackIds.has(t.id));
   if (pool.length === 0) {
     usedTrackIds.clear();
-    pool = tracks;
+    pool = eligibleTracks;
   }
   currentTrack = pool[Math.floor(Math.random() * pool.length)];
   usedTrackIds.add(currentTrack.id);
