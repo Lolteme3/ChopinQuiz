@@ -285,11 +285,108 @@
   /* База треков */
   .track-list {
     margin-top: 16px;
-    max-height: 280px;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
     gap: 8px;
+  }
+  .folder-group {
+    flex: 0 0 auto;
+    background: #f7f9fc;
+    border: 1px solid rgba(22, 62, 115, 0.14);
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(13, 49, 95, 0.04);
+  }
+  .folder-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 9px 12px;
+    list-style: none;
+    cursor: pointer;
+    background: linear-gradient(100deg, #edf3fa, #f9fbfd);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-radius: 15px 15px 0 0;
+  }
+  .folder-summary::-webkit-details-marker { display: none; }
+  .folder-summary::before {
+    content: "›";
+    color: var(--accent);
+    font-size: 1.55rem;
+    font-weight: 700;
+    transform: rotate(0);
+    transition: transform 0.18s ease;
+  }
+  .folder-group[open] > .folder-summary::before { transform: rotate(90deg); }
+  .folder-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    font-size: 1rem;
+  }
+  .folder-path {
+    min-width: 0;
+    flex: 1;
+    color: var(--blue-strong);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .folder-count {
+    color: var(--muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .folder-controls {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto;
+  }
+  .folder-controls button {
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    box-shadow: none;
+  }
+  .folder-toggle.is-enabled {
+    color: var(--success);
+    background: #eef8f2;
+    border-color: rgba(38, 123, 87, 0.25);
+  }
+  .folder-solo.is-solo {
+    color: #fff;
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+  .folder-group.is-excluded > .folder-summary {
+    background: #f2f3f5;
+  }
+  .folder-group.is-excluded .folder-title {
+    background: #8894a5;
+  }
+  .folder-group.is-excluded .folder-path {
+    color: #788396;
+  }
+  .folder-tracks {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    border-top: 1px solid rgba(22, 62, 115, 0.09);
+  }
+  .folder-children {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-left: 12px;
+    padding-left: 10px;
+    border-left: 2px solid rgba(22, 62, 115, 0.12);
   }
   .track-item {
     display: flex;
@@ -349,5 +446,9 @@
     .player-controls { align-items: center; }
     .seek-controls { order: 3; width: 100%; }
     .seek-btn { flex: 1; }
+    .folder-summary { gap: 7px; flex-wrap: wrap; }
+    .folder-path { flex-basis: calc(100% - 80px); }
+    .folder-controls { margin-left: auto; }
+    .folder-count { order: 2; }
   }
   .hidden { display: none !important; }

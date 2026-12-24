@@ -12,7 +12,7 @@
   <header>
     <h1>Викторина по произведениям Шопена</h1>
     <div class="stats">
-      <div class="stat-box">Треков: <span id="trackCount">0</span></div>
+      <div class="stat-box">В очереди: <span id="trackCount">0</span></div>
       <div class="stat-box">Серия: <span id="streakCount">0</span></div>
       <div class="stat-box">Рекорд: <span id="bestStreak">0</span></div>
     </div>
@@ -82,10 +82,11 @@
     <h3 style="margin-top: 0;">База MP3</h3>
     <p style="font-size: 0.88rem; color: var(--muted); margin-top: -8px;">
       Называйте файлы вроде <code>Mazurka Op. 7 No. 1.mp3</code> или <code>Ноктюрн соч. 9 № 2.mp3</code> — программа сама распознает жанр, опус и номер. При необходимости их можно поправить ниже.
-    </p>
     <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
       <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
-      <button id="uploadBtn" class="primary">Загрузить MP3 файлы</button>
+      <input type="file" id="folderInput" accept="audio/*" multiple webkitdirectory directory style="display: none;">
+      <button id="uploadFolderBtn" class="primary">Загрузить папку</button>
+      <button id="uploadBtn">Загрузить MP3 файлы</button>
       <button id="clearDbBtn" class="danger">Очистить все</button>
     </div>
     <div id="trackList" class="track-list"></div>
