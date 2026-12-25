@@ -923,7 +923,12 @@ function endRun(completed = false) {
 }
 
 document.getElementById("stopRunBtn").onclick = () => endRun();
-document.getElementById("nextRoundBtn").onclick = nextRound;
+document.getElementById("nextRoundBtn").onclick = () => {
+  const nextRoundBtn = document.getElementById("nextRoundBtn");
+  if (!answered || nextRoundBtn.disabled) return;
+  nextRoundBtn.disabled = true;
+  nextRound();
+};
 document.getElementById("summaryNewRunBtn").onclick = () => {
   document.getElementById("runSummary").classList.add("hidden");
   document.getElementById("startScreen").classList.remove("hidden");
@@ -976,6 +981,7 @@ function nextRound() {
   document.getElementById("numInput").disabled = false;
   document.getElementById("submitAnswerBtn").disabled = false;
   document.getElementById("submitAnswerBtn").classList.remove("action-hidden");
+  document.getElementById("nextRoundBtn").disabled = false;
   document.getElementById("nextRoundBtn").classList.add("action-hidden");
   document.getElementById("resultBanner").classList.remove("is-visible");
   document.querySelectorAll(".genre-btn").forEach(b => b.classList.remove("selected"));
@@ -992,6 +998,7 @@ function nextRound() {
 }
 
 document.getElementById("submitAnswerBtn").onclick = () => {
+  if (answered) return;
   if (!selectedGenre) {
     alert("Выберите жанр произведения!");
     return;
@@ -1030,7 +1037,6 @@ document.getElementById("submitAnswerBtn").onclick = () => {
     if (streak > bestStreak) {
       bestStreak = streak;
       localStorage.setItem("chopinBestStreak", bestStreak);
-      bestStreakEl.textContent = bestStreak;
     }
     titleEl.textContent = "Верно! Серия продолжается!";
     detailsEl.textContent = `Это действительно ${expectedStr}`;
@@ -1063,7 +1069,9 @@ document.getElementById("submitAnswerBtn").onclick = () => {
   if (roundNumber === runQueue.length) {
     endRun(true);
   } else {
-    document.getElementById("nextRoundBtn").classList.remove("action-hidden");
+    const nextRoundBtn = document.getElementById("nextRoundBtn");
+    nextRoundBtn.disabled = false;
+    nextRoundBtn.classList.remove("action-hidden");
   }
 };
 
