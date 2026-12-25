@@ -14,24 +14,22 @@
       <span class="brand-mark" aria-hidden="true">♫</span>
     </a>
     <nav class="tabs" aria-label="Главная навигация">
-      <button class="tab-button active" type="button" data-tab="gamePanel" aria-selected="true">Забег</button>
+      <button class="tab-button active" type="button" data-tab="gamePanel" aria-selected="true">Викторина</button>
       <button class="tab-button" type="button" data-tab="profilePanel" aria-selected="false">Профиль</button>
       <button class="tab-button" type="button" data-tab="libraryPanel" aria-selected="false">База MP3</button>
     </nav>
   </header>
 
   <main>
-    <section id="gamePanel" class="tab-panel active" aria-label="Забег">
+    <section id="gamePanel" class="tab-panel active" aria-label="Викторина">
       <div class="card game-shell" id="gameShell">
         <div id="startScreen" class="start-screen">
-          <span class="eyebrow">Музыкальная викторина</span>
           <h1>Готовы проверить слух?</h1>
-          <p>Угадайте жанр, опус и номер каждого произведения в очереди. За правильные ответы растёт серия — пройдите весь список треков, чтобы завершить забег.</p>
+          <p>Один за другим будут играть 10-секундные отрывки произведений. Угадайте жанр, опус и номер произведения чтобы сохранить серию</p>
           <div class="start-meta">
-            <span class="stat-box">В очереди: <strong id="trackCount">0</strong></span>
-            <span class="stat-box">Рекорд серии: <strong id="bestStreak">0</strong></span>
+            <span class="stat-box">Произведений в очереди: <strong id="trackCount">0</strong></span>
           </div>
-          <button id="startRunBtn" class="primary start-button" type="button">Начать забег <span aria-hidden="true">→</span></button>
+          <button id="startRunBtn" class="primary start-button" type="button">Начать</button>
         </div>
 
         <div id="gameScreen" class="game-layout hidden">
@@ -42,10 +40,9 @@
           <section class="game-main" aria-label="Текущий раунд">
             <div class="run-heading">
               <div>
-                <span class="eyebrow">Текущий забег</span>
                 <h1 id="roundLabel">Раунд #1</h1>
               </div>
-              <button id="stopRunBtn" class="text-button" type="button">Завершить забег</button>
+              <button id="stopRunBtn" class="text-button" type="button">Завершить</button>
             </div>
             <div class="player-box">
               <div class="player-controls">
@@ -81,8 +78,8 @@
             </div>
 
             <div class="answer-actions">
-              <button id="submitAnswerBtn" class="primary" type="button">Проверить ответ</button>
-              <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд <span aria-hidden="true">→</span></button>
+              <button id="submitAnswerBtn" class="primary" type="button">Проверить</button>
+              <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд</button>
             </div>
             <div id="resultBanner" class="result-banner" aria-live="polite">
               <div class="result-title" id="resultTitle"></div>
@@ -92,7 +89,7 @@
 
           <aside class="round-log-panel" aria-label="Журнал раундов">
             <div class="log-heading">
-              <div><span class="eyebrow">История забега</span><h2>Раунды</h2></div>
+              <div><span class="eyebrow">История</span><h2>Раунды</h2></div>
               <span class="log-count" id="logCount">0</span>
             </div>
             <div id="roundLog" class="round-log">
@@ -102,13 +99,13 @@
         </div>
 
         <section id="runSummary" class="run-summary hidden" aria-live="polite">
-          <span class="eyebrow" id="summaryEyebrow">Итоги забега</span>
-          <h1 id="summaryTitle">Забег завершён</h1>
+          <span class="eyebrow" id="summaryEyebrow">Итоги</span>
+          <h1 id="summaryTitle">Завершено</h1>
           <p id="summaryMessage"></p>
           <div id="summaryStats" class="summary-stats"></div>
           <h2>Журнал раундов</h2>
           <div id="summaryLog" class="round-log summary-log"></div>
-          <button id="summaryNewRunBtn" class="primary start-button" type="button">Новый забег <span aria-hidden="true">→</span></button>
+          <button id="summaryNewRunBtn" class="primary start-button" type="button">Вернуться в меню</button>
         </section>
       </div>
     </section>
@@ -117,7 +114,7 @@
       <div class="page-heading">
         <span class="eyebrow">Ваш прогресс</span>
         <h1>Профиль игрока</h1>
-        <p>Статистика всех завершённых забегов и ваши музыкальные сильные стороны.</p>
+        <p>Статистика всех завершённых викторин и ваши музыкальные сильные стороны.</p>
       </div>
       <div id="profileStats" class="profile-stats"></div>
       <div class="profile-columns">
@@ -128,7 +125,7 @@
         </section>
         <section class="card profile-card">
           <span class="eyebrow">Последние результаты</span>
-          <h2>История забегов</h2>
+          <h2>История викторин</h2>
           <div id="runHistory" class="run-history"></div>
         </section>
       </div>
@@ -138,7 +135,7 @@
       <div class="page-heading">
         <span class="eyebrow">Подготовка к игре</span>
         <h1>База MP3</h1>
-        <p>Загружайте и настраивайте треки, которые попадут в очередь следующего забега.</p>
+        <p>Загружайте и настраивайте треки, которые попадут в очередь следующей викторины.</p>
       </div>
       <div class="card">
         <p class="library-help">

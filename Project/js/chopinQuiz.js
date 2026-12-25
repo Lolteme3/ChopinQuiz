@@ -143,10 +143,8 @@ let runStartedAt = 0;
 let savedRuns = loadSavedRuns();
 
 const audio = document.getElementById("audioPlayer");
-const bestStreakEl = document.getElementById("bestStreak");
 const streakCountEl = document.getElementById("streakCount");
 const trackCountEl = document.getElementById("trackCount");
-bestStreakEl.textContent = bestStreak;
 
 const genreGrid = document.getElementById("genreGrid");
 const opusInput = document.getElementById("opusInput");
@@ -160,7 +158,7 @@ function loadSavedRuns() {
     const runs = JSON.parse(localStorage.getItem("chopinRuns") || "[]");
     return Array.isArray(runs) ? runs : [];
   } catch (error) {
-    console.error("Не удалось прочитать историю забегов.", error);
+    console.error("Не удалось прочитать историю.", error);
     return [];
   }
 }
@@ -206,7 +204,7 @@ function renderProfile() {
   const bestRunStreak = savedRuns.reduce((best, run) => Math.max(best, run.bestStreak), 0);
   const stats = document.getElementById("profileStats");
   stats.replaceChildren(
-    createProfileStat("Забегов", String(savedRuns.length), "всего завершено"),
+    createProfileStat("Викторин", String(savedRuns.length), "всего завершено"),
     createProfileStat("Раундов", String(totalRounds), `${correctRounds} правильных ответов`),
     createProfileStat("Точность", `${accuracy}%`, "правильных ответов"),
     createProfileStat("Лучшая серия", String(bestRunStreak), "верных ответов подряд")
@@ -225,7 +223,7 @@ function renderProfile() {
   const sortedGenres = Array.from(genreTotals.entries())
     .sort((a, b) => (b[1].correct / b[1].total) - (a[1].correct / a[1].total));
   if (sortedGenres.length === 0) {
-    genreStats.append(createEmptyMessage("Здесь появится точность ответов по жанрам после первого забега."));
+    genreStats.append(createEmptyMessage("Здесь появится точность ответов по жанрам после первой игры."));
   } else {
     sortedGenres.forEach(([genre, result]) => {
       const row = document.createElement("div");
@@ -250,7 +248,7 @@ function renderProfile() {
   const history = document.getElementById("runHistory");
   history.replaceChildren();
   if (savedRuns.length === 0) {
-    history.append(createEmptyMessage("Завершите первый забег, чтобы увидеть историю и прогресс."));
+    history.append(createEmptyMessage("Завершите игру хоть раз, чтобы увидеть историю и прогресс."));
   } else {
     savedRuns.slice().reverse().slice(0, 12).forEach(run => {
       const item = document.createElement("div");
@@ -258,7 +256,7 @@ function renderProfile() {
       const heading = document.createElement("div");
       heading.className = "history-heading";
       const title = document.createElement("strong");
-      title.textContent = run.completed ? "Полный забег" : "Досрочное завершение";
+      title.textContent = run.completed ? "Полная викторина" : "Досрочное завершение";
       const date = document.createElement("time");
       date.textContent = new Date(run.date).toLocaleDateString("ru-RU");
       heading.append(title, date);
@@ -903,17 +901,17 @@ function endRun(completed = false) {
     savedRuns.push(run);
     localStorage.setItem("chopinRuns", JSON.stringify(savedRuns));
   }
-  document.getElementById("summaryEyebrow").textContent = completed ? "Очередь пройдена" : "Забег завершён";
-  document.getElementById("summaryTitle").textContent = completed ? "Отличная работа!" : "Забег завершён досрочно";
+  document.getElementById("summaryEyebrow").textContent = completed ? "Очередь пройдена" : "Викторина завершена";
+  document.getElementById("summaryTitle").textContent = completed ? "Отличная работа!" : "Викторина завершена досрочно";
   document.getElementById("summaryMessage").textContent = total
-    ? `Вы ответили на ${total} из ${runQueue.length} раундов.`
-    : "В этом забеге пока нет завершённых раундов.";
+    ? `Вы прошли ${total} из ${runQueue.length} раундов.`
+    : "В этой викторине пока нет завершённых раундов.";
   const summaryStats = document.getElementById("summaryStats");
   summaryStats.replaceChildren(
-    createProfileStat("Правильные ответы", `${correct} / ${total}`, "за этот забег"),
-    createProfileStat("Точность", `${run.accuracy}%`, "отвеченных раундов"),
+    createProfileStat("Правильные ответы", `${correct} / ${total}`, "за эту попытку"),
+    createProfileStat("Точность", `${run.accuracy}%`, "верных ответов"),
     createProfileStat("Лучшая серия", String(runBestStreak), "верных ответов подряд"),
-    createProfileStat("Время", `${Math.floor(run.duration / 60)} мин ${run.duration % 60} сек`, "в забеге")
+    createProfileStat("Время", `${Math.floor(run.duration / 60)} мин ${run.duration % 60} сек`, "в викторине")
   );
   renderRoundLog(document.getElementById("summaryLog"), roundResults);
   document.getElementById("gameScreen").classList.add("hidden");
