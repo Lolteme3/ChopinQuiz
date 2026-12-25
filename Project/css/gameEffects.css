@@ -1,0 +1,260 @@
+  .tabs .tab-button.active,
+  .tabs .tab-button.active:hover:not(:disabled) {
+    color: var(--blue-strong);
+    background: linear-gradient(135deg, #fff, #edf3fa);
+    border-color: transparent;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+  }
+  .game-shell.is-playing {
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+  .game-shell.card { transition: none; }
+  .game-layout { position: relative; display: block; min-height: 600px; }
+  .game-main {
+    width: min(620px, calc(100% - 400px));
+    min-width: 430px;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid rgba(201, 168, 74, 0.38);
+    border-radius: 24px;
+    background: var(--card);
+    box-shadow: 0 16px 38px rgba(3, 16, 36, 0.18);
+    backdrop-filter: blur(10px);
+  }
+  #gameScreen:not(.hidden) .game-main { animation: game-card-enter 0.34s ease-out both; }
+  @keyframes game-card-enter {
+    from { opacity: 0; transform: translateY(12px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .streak-rail {
+    position: absolute;
+    z-index: 1;
+    top: 12px;
+    left: calc(50% - 390px);
+    display: grid;
+    justify-items: center;
+    gap: 5px;
+    width: 70px;
+    padding: 12px 6px;
+    color: #fff;
+    transform: none;
+  }
+  .game-layout:not(.hidden) .streak-rail { animation: run-rail-enter 0.32s 45ms ease-out both; }
+  @keyframes run-rail-enter {
+    from { opacity: 0; transform: translateX(-12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .streak-flame {
+    display: block;
+    width: 38px;
+    height: 46px;
+    overflow: visible;
+    filter: drop-shadow(0 3px 8px rgba(248, 123, 55, 0.3));
+    transform-origin: 50% 88%;
+  }
+  .streak-flame { animation: flame-idle 2.6s ease-in-out infinite; }
+  .streak-level-2 .streak-flame {
+    animation: flame-lively 1.25s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(230, 182, 83, 0.42)) drop-shadow(0 3px 8px rgba(248, 123, 55, 0.3));
+  }
+  .streak-level-3 .streak-flame {
+    animation: flame-blazing 0.72s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 12px rgba(255, 180, 76, 0.72)) drop-shadow(0 3px 9px rgba(210, 78, 43, 0.48));
+  }
+  .streak-level-3 strong { color: #ffd77d; }
+  .streak-rail strong {
+    color: #fff;
+    font-size: 1.65rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  }
+  .streak-rail.is-celebrating strong { animation: streak-pop 0.38s cubic-bezier(0.2, 0.8, 0.25, 1.5); }
+  @keyframes flame-idle {
+    0%, 100% { transform: scale(1) rotate(-1deg); }
+    50% { transform: scale(1.03, 1.06) rotate(1deg); }
+  }
+  @keyframes flame-lively {
+    0%, 100% { transform: scale(1) rotate(-2deg); }
+    50% { transform: scale(1.08, 1.12) rotate(2deg); }
+  }
+  @keyframes flame-blazing {
+    from { transform: scale(1.04, 1.08) rotate(-3deg); }
+    to { transform: scale(1.16, 1.2) rotate(3deg); }
+  }
+  @keyframes streak-pop {
+    from { opacity: 0.5; transform: translateY(5px) scale(0.8); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .round-log-panel {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 300px;
+    padding: 12px 0 12px 20px;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .game-layout:not(.hidden) .round-log-panel { animation: run-log-enter 0.32s 75ms ease-out both; }
+  @keyframes run-log-enter {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  .round-log-panel .log-heading h2 { color: #fff; }
+  .round-log-panel .eyebrow { color: var(--accent-hover); }
+  .round-log-panel .log-count { color: var(--blue-strong); }
+  .round-log-panel .round-log { max-height: calc(100vh - 140px); }
+  .result-banner {
+    display: block;
+    max-height: 0;
+    overflow: hidden;
+    margin-top: 0;
+    padding: 0 16px;
+    border-width: 0;
+    opacity: 0;
+    transform: translateY(9px);
+    transition: max-height 0.32s ease, opacity 0.24s ease,
+      transform 0.32s cubic-bezier(0.2, 0.75, 0.25, 1), margin-top 0.32s ease,
+      padding 0.32s ease;
+  }
+  .result-banner.is-visible {
+    max-height: 140px;
+    margin-top: 16px;
+    padding: 16px;
+    border-width: 1px;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .answer-actions { position: relative; display: grid; min-height: 46px; }
+  .answer-actions button {
+    grid-area: 1 / 1;
+    width: 100%;
+    transition: opacity 0.22s ease, transform 0.28s ease, visibility 0.28s;
+  }
+  .answer-actions button.action-hidden {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+  .log-entry.is-new { animation: log-entry-enter 0.38s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  @keyframes log-entry-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .run-summary:not(.hidden) { animation: game-card-enter 0.4s ease-out both; }
+  button { border-radius: 10px; }
+  .genre-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .genre-btn { border-radius: 10px; }
+  html {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  @media (max-width: 1050px) and (min-width: 861px) {
+    .game-main { width: min(580px, calc(100% - 350px)); min-width: 400px; padding: 22px; }
+    .round-log-panel { width: 270px; }
+  }
+  @media (max-width: 860px) {
+    .game-shell.is-playing { padding: 18px; }
+    .game-layout { min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+    .streak-rail {
+      position: static;
+      display: flex;
+      width: 100%;
+      justify-content: center;
+      gap: 9px;
+      padding: 0;
+      transform: none;
+    }
+    .streak-flame { width: 30px; height: 36px; }
+    .streak-rail strong { font-size: 1.25rem; }
+    .game-main { width: min(620px, 100%); min-width: 0; }
+    .round-log-panel {
+      position: static;
+      width: min(620px, 100%);
+      padding: 18px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-left: 0;
+    }
+    .round-log-panel .round-log { max-height: 380px; }
+  }
+  @media (max-width: 680px) {
+    .game-shell.is-playing { padding: 14px; }
+    .game-main { padding: 18px; }
+    .genre-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .game-main, .run-summary:not(.hidden), .log-entry.is-new,
+    .streak-flame,
+    .streak-rail.is-celebrating strong { animation-duration: 0.01ms !important; }
+    .result-banner, .answer-actions button { transition-duration: 0.01ms !important; }
+  }
+  :where(*):not(button, .progress-wrap, .progress-fill, .genre-progress, .genre-progress span) {
+    border-radius: 12px;
+  }
+  * {
+    scrollbar-width: none;
+    scrollbar-color: transparent transparent;
+    -ms-overflow-style: none;
+  }
+  *::-webkit-scrollbar { display: none; width: 0; height: 0; }
+  .card, .profile-stat, .profile-card, .folder-group, .track-item,
+  .genre-btn, .log-entry, .input-group input, .track-meta select, .track-meta input,
+  .player-box, .progress-wrap {
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease, background-color 0.24s ease;
+  }
+  .profile-stat:hover, .profile-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 42px rgba(3, 16, 36, 0.22);
+    border-color: rgba(201, 168, 74, 0.62);
+  }
+  #profileStats > .profile-stat {
+    animation: surface-enter 0.42s both;
+  }
+  #profileStats > .profile-stat:nth-child(2) { animation-delay: 45ms; }
+  #profileStats > .profile-stat:nth-child(3) { animation-delay: 90ms; }
+  #profileStats > .profile-stat:nth-child(4) { animation-delay: 135ms; }
+  .profile-columns > section { animation: surface-enter 0.48s both; }
+  .profile-columns > section:nth-child(2) { animation-delay: 100ms; }
+  .folder-group:hover, .track-item:hover {
+    border-color: rgba(201, 168, 74, 0.42);
+    box-shadow: 0 8px 20px rgba(13, 49, 95, 0.1);
+  }
+  .track-item:hover { transform: translateX(3px); }
+  .track-item { animation: surface-enter 0.32s both; }
+  .track-item:nth-child(2) { animation-delay: 35ms; }
+  .track-item:nth-child(3) { animation-delay: 70ms; }
+  .track-item:nth-child(4) { animation-delay: 105ms; }
+  .track-item:nth-child(5) { animation-delay: 140ms; }
+  .folder-tracks { overflow: visible; }
+  .genre-btn.selected {
+    box-shadow: 0 5px 14px rgba(13, 49, 95, 0.2);
+    transform: translateY(-2px);
+  }
+  @keyframes surface-enter {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .input-group input:focus, .track-meta select:focus, .track-meta input:focus {
+    transform: translateY(-1px);
+  }
+  .progress-wrap:hover { box-shadow: 0 0 0 4px rgba(201, 168, 74, 0.12); }
+  .log-entry.is-new { animation: log-entry-enter 0.42s cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+  @keyframes log-entry-enter {
+    from { opacity: 0; transform: translateY(-16px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
