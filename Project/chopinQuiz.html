@@ -4,93 +4,158 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link href="css/chopinQuiz.css" rel="stylesheet">
-<title>Викторина</title>
+<title>Викторина по произведениям Шопена</title>
 </head>
 <body>
 
 <div class="container">
-  <header>
-    <h1>Викторина по произведениям Шопена</h1>
-    <div class="stats">
-      <div class="stat-box">В очереди: <span id="trackCount">0</span></div>
-      <div class="stat-box">Серия: <span id="streakCount">0</span></div>
-      <div class="stat-box">Рекорд: <span id="bestStreak">0</span></div>
-    </div>
+  <header class="app-header">
+    <a class="brand" href="#" aria-label="Викторина по произведениям Шопена">
+      <span class="brand-mark" aria-hidden="true">♫</span>
+      <span>Шопен-квиз</span>
+    </a>
+    <nav class="tabs" aria-label="Главная навигация">
+      <button class="tab-button active" type="button" data-tab="gamePanel" aria-selected="true">Забег</button>
+      <button class="tab-button" type="button" data-tab="profilePanel" aria-selected="false">Профиль</button>
+      <button class="tab-button" type="button" data-tab="libraryPanel" aria-selected="false">База MP3</button>
+    </nav>
   </header>
 
-  <!-- Игровая карточка -->
-  <div class="card">
-    <div id="startScreen" class="start-screen">
-      <h2>Готовы проверить слух?</h2>
-      <p>Один за другим будут играть 10-секундные отрывки произведений. Угадайте жанр, опус и номер произведения чтобы сохранить серию</p>
-      <button id="startRunBtn" class="primary" style="font-size: 1.1rem; padding: 14px 28px;">Начать</button>
-    </div>
-
-    <div id="gameScreen" class="hidden">
-      <div class="player-box">
-        <div class="player-controls">
-          <div>
-            <button id="playPauseBtn" class="primary">⏸ Пауза</button>
-            <button id="replayBtn">↻ Сначала</button>
+  <main>
+    <section id="gamePanel" class="tab-panel active" aria-label="Забег">
+      <div class="card game-shell" id="gameShell">
+        <div id="startScreen" class="start-screen">
+          <span class="eyebrow">Музыкальная викторина</span>
+          <h1>Готовы проверить слух?</h1>
+          <p>Угадайте жанр, опус и номер каждого произведения в очереди. За правильные ответы растёт серия — пройдите весь список треков, чтобы завершить забег.</p>
+          <div class="start-meta">
+            <span class="stat-box">В очереди: <strong id="trackCount">0</strong></span>
+            <span class="stat-box">Рекорд серии: <strong id="bestStreak">0</strong></span>
           </div>
-          <div class="seek-controls" aria-label="Перемотка отрывка">
-            <button id="seekBackBtn" class="seek-btn">-2 сек</button>
-            <button id="seekForwardBtn" class="seek-btn">+2 сек</button>
-          </div>
-          <span id="roundLabel" style="color: var(--accent); font-weight: 600;">Раунд #1</span>
+          <button id="startRunBtn" class="primary start-button" type="button">Начать забег <span aria-hidden="true">→</span></button>
         </div>
 
-        <div class="progress-wrap" id="progressBar" title="Нажмите, чтобы перемотать внутри 10 секунд">
-          <div class="progress-fill" id="progressFill"></div>
+        <div id="gameScreen" class="game-layout hidden">
+          <aside class="streak-rail" id="streakRail" aria-label="Текущая серия">
+            <img class="streak-flame" src="assets/sprites/flame.svg" alt="" aria-hidden="true" draggable="false">
+            <strong id="streakCount">0</strong>
+          </aside>
+          <section class="game-main" aria-label="Текущий раунд">
+            <div class="run-heading">
+              <div>
+                <span class="eyebrow">Текущий забег</span>
+                <h1 id="roundLabel">Раунд #1</h1>
+              </div>
+              <button id="stopRunBtn" class="text-button" type="button">Завершить забег</button>
+            </div>
+            <div class="player-box">
+              <div class="player-controls">
+                <div class="playback-buttons">
+                  <button id="playPauseBtn" class="primary" type="button">⏸ Пауза</button>
+                  <button id="replayBtn" type="button">↻ Сначала</button>
+                </div>
+                <div class="seek-controls" aria-label="Перемотка отрывка">
+                  <button id="seekBackBtn" class="seek-btn" type="button">-2 сек</button>
+                  <button id="seekForwardBtn" class="seek-btn" type="button">+2 сек</button>
+                </div>
+              </div>
+              <div class="progress-wrap" id="progressBar" title="Нажмите, чтобы перемотать внутри 10 секунд">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+              <div class="time-row"><span id="currentTimeLabel">0.0 сек</span><span>10.0 сек</span></div>
+            </div>
+
+            <span class="section-label">Жанр произведения:</span>
+            <div class="genre-grid" id="genreGrid"></div>
+
+            <div class="opus-row">
+              <div class="input-group">
+                <label class="section-label" for="opusInput">Опус:</label>
+                <input type="text" id="opusInput" autocomplete="off" aria-autocomplete="list" aria-controls="opusSuggestions">
+                <div id="opusSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Опусы из базы"></div>
+              </div>
+              <div class="input-group" id="numInputGroup">
+                <label class="section-label" for="numInput">Номер:</label>
+                <input type="text" id="numInput" autocomplete="off" aria-autocomplete="list" aria-controls="numSuggestions">
+                <div id="numSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Номера из базы"></div>
+              </div>
+            </div>
+
+            <div class="answer-actions">
+              <button id="submitAnswerBtn" class="primary" type="button">Проверить ответ</button>
+              <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд <span aria-hidden="true">→</span></button>
+            </div>
+            <div id="resultBanner" class="result-banner" aria-live="polite">
+              <div class="result-title" id="resultTitle"></div>
+              <div id="resultDetails"></div>
+            </div>
+          </section>
+
+          <aside class="round-log-panel" aria-label="Журнал раундов">
+            <div class="log-heading">
+              <div><span class="eyebrow">История забега</span><h2>Раунды</h2></div>
+              <span class="log-count" id="logCount">0</span>
+            </div>
+            <div id="roundLog" class="round-log">
+              <p class="log-empty">Ответы появятся здесь после первого раунда.</p>
+            </div>
+          </aside>
         </div>
-        <div class="time-row">
-          <span id="currentTimeLabel">0.0 сек</span>
-          <span>10.0 сек</span>
-        </div>
+
+        <section id="runSummary" class="run-summary hidden" aria-live="polite">
+          <span class="eyebrow" id="summaryEyebrow">Итоги забега</span>
+          <h1 id="summaryTitle">Забег завершён</h1>
+          <p id="summaryMessage"></p>
+          <div id="summaryStats" class="summary-stats"></div>
+          <h2>Журнал раундов</h2>
+          <div id="summaryLog" class="round-log summary-log"></div>
+          <button id="summaryNewRunBtn" class="primary start-button" type="button">Новый забег <span aria-hidden="true">→</span></button>
+        </section>
       </div>
+    </section>
 
-      <span class="section-label">Жанр произведения:</span>
-      <div class="genre-grid" id="genreGrid"></div>
+    <section id="profilePanel" class="tab-panel hidden" aria-label="Профиль игрока">
+      <div class="page-heading">
+        <span class="eyebrow">Ваш прогресс</span>
+        <h1>Профиль игрока</h1>
+        <p>Статистика всех завершённых забегов и ваши музыкальные сильные стороны.</p>
+      </div>
+      <div id="profileStats" class="profile-stats"></div>
+      <div class="profile-columns">
+        <section class="card profile-card">
+          <span class="eyebrow">Точность по жанрам</span>
+          <h2>Как вы узнаёте музыку</h2>
+          <div id="genreStats" class="genre-stats"></div>
+        </section>
+        <section class="card profile-card">
+          <span class="eyebrow">Последние результаты</span>
+          <h2>История забегов</h2>
+          <div id="runHistory" class="run-history"></div>
+        </section>
+      </div>
+    </section>
 
-      <div class="opus-row">
-        <div class="input-group">
-          <label class="section-label" for="opusInput">Опус:</label>
-          <input type="text" id="opusInput" autocomplete="off" aria-autocomplete="list" aria-controls="opusSuggestions">
-          <div id="opusSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Опусы из базы"></div>
+    <section id="libraryPanel" class="tab-panel hidden" aria-label="База MP3">
+      <div class="page-heading">
+        <span class="eyebrow">Подготовка к игре</span>
+        <h1>База MP3</h1>
+        <p>Загружайте и настраивайте треки, которые попадут в очередь следующего забега.</p>
+      </div>
+      <div class="card">
+        <p class="library-help">
+          Называйте файлы вроде <code>Mazurka Op. 7 No. 1.mp3</code> или <code>Ноктюрн соч. 9 № 2.mp3</code> — программа сама распознает жанр, опус и номер. При необходимости их можно поправить ниже.
+        </p>
+        <div class="library-actions">
+          <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+          <input type="file" id="folderInput" accept="audio/*" multiple webkitdirectory directory hidden>
+          <button id="uploadFolderBtn" class="primary" type="button">Загрузить папку</button>
+          <button id="uploadBtn" type="button">Загрузить MP3-файлы</button>
+          <button id="clearDbBtn" class="danger" type="button">Очистить базу</button>
         </div>
-        <div class="input-group" id="numInputGroup">
-          <label class="section-label" for="numInput">Номер:</label>
-          <input type="text" id="numInput" autocomplete="off" aria-autocomplete="list" aria-controls="numSuggestions">
-          <div id="numSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Номера из базы"></div>
-        </div>
+        <div id="trackList" class="track-list"></div>
       </div>
-
-      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-        <button id="submitAnswerBtn" class="primary" style="flex: 1;">Проверить</button>
-        <button id="nextRoundBtn" class="primary hidden" style="flex: 1;">Следующее произведение</button>
-        <button id="stopRunBtn" class="danger">Завершить</button>
-      </div>
-
-      <div id="resultBanner" class="result-banner">
-        <div class="result-title" id="resultTitle"></div>
-        <div id="resultDetails"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3 style="margin-top: 0;">База MP3</h3>
-    <p style="font-size: 0.88rem; color: var(--muted); margin-top: -8px;">
-      Называйте файлы вроде <code>Mazurka Op. 7 No. 1.mp3</code> или <code>Ноктюрн соч. 9 № 2.mp3</code> — программа сама распознает жанр, опус и номер. При необходимости их можно поправить ниже.
-    <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-      <input type="file" id="fileInput" accept="audio/*" multiple style="display: none;">
-      <input type="file" id="folderInput" accept="audio/*" multiple webkitdirectory directory style="display: none;">
-      <button id="uploadFolderBtn" class="primary">Загрузить папку</button>
-      <button id="uploadBtn">Загрузить MP3 файлы</button>
-      <button id="clearDbBtn" class="danger">Очистить все</button>
-    </div>
-    <div id="trackList" class="track-list"></div>
-  </div>
+    </section>
+  </main>
 </div>
 
 <audio id="audioPlayer"></audio>
