@@ -8,93 +8,109 @@
 <link href="css/library.css" rel="stylesheet">
 <link href="css/layout.css" rel="stylesheet">
 <link href="css/gameEffects.css" rel="stylesheet">
+<link href="css/pianoTheme.css" rel="stylesheet">
 <title>Викторина по произведениям Шопена</title>
 </head>
 <body>
 
 <div class="container">
-  <header class="app-header">
-    <a class="brand" href="#" aria-label="Викторина по произведениям Шопена">
-      <span class="brand-mark" aria-hidden="true">♫</span>
-    </a>
-    <nav class="tabs" aria-label="Главная навигация">
-      <button class="tab-button active" type="button" data-tab="gamePanel" aria-selected="true">Викторина</button>
-      <button class="tab-button" type="button" data-tab="profilePanel" aria-selected="false">Профиль</button>
-      <button class="tab-button" type="button" data-tab="libraryPanel" aria-selected="false">База MP3</button>
-    </nav>
-  </header>
-
   <main>
+    <div class="site-nav">
+      <h1 class="site-title">Викторина по произведениям Шопена</h1>
+      <nav class="tabs" aria-label="Главная навигация">
+        <button class="tab-button active" type="button" data-tab="gamePanel" aria-selected="true">Викторина</button>
+        <button class="tab-button" type="button" data-tab="profilePanel" aria-selected="false">Профиль</button>
+        <button class="tab-button" type="button" data-tab="libraryPanel" aria-selected="false">База MP3</button>
+      </nav>
+    </div>
     <section id="gamePanel" class="tab-panel active" aria-label="Викторина">
       <div class="card game-shell" id="gameShell">
         <div id="startScreen" class="start-screen">
-          <h1>Готовы проверить слух?</h1>
-          <p>Один за другим будут играть 10-секундные отрывки произведений. Угадайте жанр, опус и номер произведения чтобы сохранить серию</p>
-          <div class="start-meta">
-            <span class="stat-box">Произведений в очереди: <strong id="trackCount">0</strong></span>
+          <div class="hero-copy">
+            <span class="eyebrow">ФРЕДЕРИК ШОПЕН · МУЗЫКАЛЬНАЯ ВИКТОРИНА</span>
+            <h2>Угадайте<br><em>произведение.</em></h2>
+            <p>Узнайте музыку по звучанию. Выберите жанр, укажите опус и номер — и проверьте, насколько хорошо вы знаете Шопена.</p>
+            <div class="start-meta">
+              <span class="stat-box"><span class="queue-indicator" aria-hidden="true"></span> В очереди <strong id="trackCount">0</strong> треков</span>
+            </div>
+            <button id="startRunBtn" class="primary start-button" type="button">Начать викторину <span aria-hidden="true">→</span></button>
           </div>
-          <button id="startRunBtn" class="primary start-button" type="button">Начать</button>
+          <div class="hero-aside" aria-hidden="true">
+            <span class="hero-index">№ 01 <i></i> ПОЛЬША, 1810</span>
+            <div class="hero-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span class="hero-caption">«Музыка — это язык,<br>который говорит душе»</span>
+            <span class="hero-signature">F. Chopin</span>
+          </div>
         </div>
 
         <div id="gameScreen" class="game-layout hidden">
-          <aside class="streak-rail" id="streakRail" aria-label="Текущая серия">
-            <img class="streak-flame" src="assets/sprites/flame.svg" alt="" aria-hidden="true" draggable="false">
-            <strong id="streakCount">0</strong>
+          <aside class="streak-rail" id="streakRail" aria-label="Статистика раунда">
+            <div class="run-stat"><strong id="streakCount">0</strong><span>серия</span></div>
+            <div class="run-stat"><strong id="accuracyValue">0%</strong><span>точность</span></div>
+            <button id="toggleRoundLogBtn" class="journal-toggle" type="button" aria-expanded="false" aria-controls="roundLogPanel">Журнал раундов <span id="logCount">0</span></button>
           </aside>
           <section class="game-main" aria-label="Текущий раунд">
             <div class="run-heading">
-              <div>
-                <h1 id="roundLabel">Раунд #1</h1>
-              </div>
+              <h1 id="roundLabel">Раунд #1</h1>
               <button id="stopRunBtn" class="text-button" type="button">Завершить</button>
             </div>
-            <div class="player-box">
-              <div class="player-controls">
-                <div class="playback-buttons">
-                  <button id="playPauseBtn" class="primary" type="button">⏸ Пауза</button>
-                  <button id="replayBtn" type="button">↻ Сначала</button>
+            <section id="listeningStage" class="listening-stage round-intro-active" aria-label="Звучит музыкальный фрагмент">
+              <div class="intro-heading">
+                <span class="eyebrow">НАЧАЛО РАУНДА</span>
+                <h2 id="roundIntroNumber">Раунд 01</h2>
+              </div>
+              <div class="player-box" id="playerBox">
+                <div class="progress-wrap" id="progressBar" title="Нажмите, чтобы перемотать внутри 10 секунд">
+                  <div class="progress-fill" id="progressFill"></div>
                 </div>
-                <div class="seek-controls" aria-label="Перемотка отрывка">
-                  <button id="seekBackBtn" class="seek-btn" type="button">-2 сек</button>
-                  <button id="seekForwardBtn" class="seek-btn" type="button">+2 сек</button>
+                <div class="time-row"><span id="currentTimeLabel">0.0 сек</span><span>10.0 сек</span></div>
+                <div class="listening-bottom">
+                  <div class="round-visualizer" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                  <div class="player-controls">
+                    <button id="playPauseBtn" type="button" aria-label="Пауза">⏸</button>
+                    <button id="replayBtn" type="button" aria-label="Слушать сначала">↻</button>
+                    <div class="seek-controls" aria-label="Перемотка отрывка">
+                      <button id="seekBackBtn" class="seek-btn" type="button">−2 сек</button>
+                      <button id="seekForwardBtn" class="seek-btn" type="button">+2 сек</button>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="progress-wrap" id="progressBar" title="Нажмите, чтобы перемотать внутри 10 секунд">
-                <div class="progress-fill" id="progressFill"></div>
-              </div>
-              <div class="time-row"><span id="currentTimeLabel">0.0 сек</span><span>10.0 сек</span></div>
-            </div>
+            </section>
 
-            <span class="section-label">Жанр произведения:</span>
-            <div class="genre-grid" id="genreGrid"></div>
-
-            <div class="opus-row">
-              <div class="input-group">
-                <label class="section-label" for="opusInput">Опус:</label>
-                <input type="text" id="opusInput" autocomplete="off" aria-autocomplete="list" aria-controls="opusSuggestions">
-                <div id="opusSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Опусы из базы"></div>
+            <section id="answerPanel" class="answer-panel" aria-label="Ваш ответ">
+              <div class="answer-heading">
+                <h2>Я думаю, что это…</h2>
               </div>
-              <div class="input-group" id="numInputGroup">
-                <label class="section-label" for="numInput">Номер:</label>
-                <input type="text" id="numInput" autocomplete="off" aria-autocomplete="list" aria-controls="numSuggestions">
-                <div id="numSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Номера из базы"></div>
+              <div class="genre-grid" id="genreGrid"></div>
+              <div class="opus-row">
+                <div class="input-group">
+                  <label class="section-label" for="opusInput">Опус</label>
+                  <input type="text" id="opusInput" placeholder="Например, 9" autocomplete="off" aria-autocomplete="list" aria-controls="opusSuggestions">
+                  <div id="opusSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Опусы из базы"></div>
+                </div>
+                <div class="input-group" id="numInputGroup">
+                  <label class="section-label" for="numInput">Номер</label>
+                  <input type="text" id="numInput" placeholder="Например, 2" autocomplete="off" aria-autocomplete="list" aria-controls="numSuggestions">
+                  <div id="numSuggestions" class="suggestion-list hidden" role="listbox" aria-label="Номера из базы"></div>
+                </div>
               </div>
-            </div>
-
-            <div class="answer-actions">
-              <button id="submitAnswerBtn" class="primary" type="button">Проверить</button>
-              <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд</button>
-            </div>
-            <div id="resultBanner" class="result-banner" aria-live="polite">
-              <div class="result-title" id="resultTitle"></div>
-              <div id="resultDetails"></div>
-            </div>
+              <div class="answer-actions">
+                <button id="submitAnswerBtn" class="primary" type="button">Проверить ответ <span aria-hidden="true">→</span></button>
+                <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд <span aria-hidden="true">→</span></button>
+              </div>
+              <div id="resultBanner" class="result-banner" aria-live="polite">
+                <div class="result-title" id="resultTitle"></div>
+                <div id="resultDetails"></div>
+              </div>
+            </section>
           </section>
 
-          <aside class="round-log-panel" aria-label="Журнал раундов">
+          <aside id="roundLogPanel" class="round-log-panel hidden" aria-label="Журнал раундов">
             <div class="log-heading">
               <div><span class="eyebrow">История</span><h2>Раунды</h2></div>
-              <span class="log-count" id="logCount">0</span>
             </div>
             <div id="roundLog" class="round-log">
               <p class="log-empty">Ответы появятся здесь после первого раунда.</p>

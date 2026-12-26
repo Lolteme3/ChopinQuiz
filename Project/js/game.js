@@ -18,17 +18,18 @@ document.getElementById("startRunBtn").onclick = () => {
   roundResults = [];
   runStartedAt = Date.now();
   activeRun = true;
+  ensureAudioVisualizer();
   streakCountEl.textContent = streak;
-  updateStreakAppearance(streak);
-  const streakRail = document.getElementById("streakRail");
-  streakRail.classList.remove("is-celebrating");
+  document.getElementById("accuracyValue").textContent = "0%";
+  document.getElementById("gameScreen").classList.remove("has-history");
+  setRoundLogVisibility(false);
   document.getElementById("roundLog").replaceChildren(createEmptyMessage("Ответы появятся здесь после первого раунда."));
   document.getElementById("logCount").textContent = "0";
   document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("runSummary").classList.add("hidden");
   document.getElementById("gameScreen").classList.remove("hidden");
   document.getElementById("gameShell").classList.add("is-playing");
-  document.querySelector(".app-header").classList.add("hidden");
+  document.querySelector(".site-nav").classList.add("hidden");
   document.querySelectorAll(".tab-panel").forEach(panel => {
     panel.classList.toggle("hidden", panel.id !== "gamePanel");
     panel.classList.toggle("active", panel.id === "gamePanel");
@@ -39,6 +40,9 @@ document.getElementById("startRunBtn").onclick = () => {
 function endRun(completed = false) {
   stopAudioLoop();
   if (!activeRun) return;
+  clearTimeout(introTimer);
+  document.querySelector(".game-main").classList.remove("round-intro-active");
+  document.getElementById("listeningStage").classList.remove("round-intro-active");
   activeRun = false;
   const total = roundResults.length;
   const correct = roundResults.filter(result => result.isCorrect).length;
@@ -72,12 +76,25 @@ function endRun(completed = false) {
   document.getElementById("gameScreen").classList.add("hidden");
   document.getElementById("gameShell").classList.remove("is-playing");
   document.getElementById("runSummary").classList.remove("hidden");
-  document.querySelector(".app-header").classList.remove("hidden");
+  document.querySelector(".site-nav").classList.remove("hidden");
   renderProfile();
   setActiveTab("gamePanel");
 }
 
 document.getElementById("stopRunBtn").onclick = () => endRun();
+document.getElementById("toggleRoundLogBtn").onclick = () => {
+  setRoundLogVisibility(document.getElementById("roundLogPanel").classList.contains("hidden"));
+};
+
+function setRoundLogVisibility(visible) {
+  document.getElementById("roundLogPanel").classList.toggle("hidden", !visible);
+  document.getElementById("gameScreen").classList.toggle("has-history", visible);
+  const toggle = document.getElementById("toggleRoundLogBtn");
+  toggle.setAttribute("aria-expanded", String(visible));
+  toggle.firstChild.textContent = visible ? "Скрыть журнал " : "Журнал раундов ";
+  document.getElementById("logCount").textContent = String(roundResults.length);
+}
+
 document.getElementById("nextRoundBtn").onclick = () => {
   const nextRoundBtn = document.getElementById("nextRoundBtn");
   if (!answered || nextRoundBtn.disabled) return;
@@ -122,6 +139,7 @@ function nextRound() {
     endRun(true);
     return;
   }
+  clearTimeout(introTimer);
   stopAudioLoop();
   answered = false;
   selectedGenre = null;
@@ -129,6 +147,11 @@ function nextRound() {
   roundNumber++;
 
   document.getElementById("roundLabel").textContent = `Раунд #${roundNumber}`;
+  document.getElementById("roundIntroNumber").textContent = `Раунд ${String(roundNumber).padStart(2, "0")}`;
+  document.querySelector(".game-main").classList.add("round-intro-active");
+  document.querySelector(".game-main").classList.remove("round-ready");
+  document.getElementById("listeningStage").classList.add("round-intro-active");
+  document.getElementById("listeningStage").classList.remove("round-ready");
   document.getElementById("replayBtn").disabled = false;
   document.getElementById("opusInput").value = "";
   document.getElementById("numInput").value = "";
@@ -146,9 +169,17 @@ function nextRound() {
   currentUrl = URL.createObjectURL(currentTrack.blob);
   audio.src = currentUrl;
   audio.onloadedmetadata = () => {
+    if (!activeRun) return;
     const maxStart = Math.max(0, audio.duration - SNIPPET_LEN - 2);
     snippetStart = maxStart > 5 ? (2 + Math.random() * (maxStart - 2)) : 0;
     startSnippetPlayback();
+    introTimer = setTimeout(() => {
+      if (!activeRun || answered) return;
+      document.querySelector(".game-main").classList.remove("round-intro-active");
+      document.querySelector(".game-main").classList.add("round-ready");
+      document.getElementById("listeningStage").classList.remove("round-intro-active");
+      document.getElementById("listeningStage").classList.add("round-ready");
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1550);
   };
 }
 
@@ -212,14 +243,10 @@ document.getElementById("submitAnswerBtn").onclick = () => {
     isCorrect: isWin
   });
   renderRoundLog(document.getElementById("roundLog"), roundResults, true);
-  document.getElementById("logCount").textContent = String(roundResults.length);
+  document.getElementById("accuracyValue").textContent =
+    `${Math.round(roundResults.filter(result => result.isCorrect).length / roundResults.length * 100)}%`;
   streakCountEl.textContent = streak;
-  updateStreakAppearance(streak);
-  document.getElementById("streakRail").classList.remove("is-celebrating");
-  if (isWin) {
-    void document.getElementById("streakRail").offsetWidth;
-    document.getElementById("streakRail").classList.add("is-celebrating");
-  }
+  document.getElementById("logCount").textContent = String(roundResults.length);
   document.getElementById("submitAnswerBtn").classList.add("action-hidden");
   if (roundNumber === runQueue.length) {
     endRun(true);

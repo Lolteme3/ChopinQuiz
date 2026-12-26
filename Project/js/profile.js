@@ -167,13 +167,6 @@ function formatAnswer(genre, opus, num) {
   return `${genre}${opus ? `, Op. ${opus}` : ""}${num ? ` No. ${num}` : ""}`;
 }
 
-function updateStreakAppearance(value) {
-  const streakRail = document.getElementById("streakRail");
-  streakRail.classList.toggle("streak-level-1", value <= 5);
-  streakRail.classList.toggle("streak-level-2", value > 5 && value <= 20);
-  streakRail.classList.toggle("streak-level-3", value > 20);
-}
-
 function normalizeAnswer(value) {
   return value.trim().toLowerCase().replace(/^0+/, "");
 }

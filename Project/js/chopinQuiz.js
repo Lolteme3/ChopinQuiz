@@ -140,6 +140,7 @@ let roundResults = [];
 let runBestStreak = 0;
 let activeRun = false;
 let runStartedAt = 0;
+let introTimer = null;
 let savedRuns = loadSavedRuns();
 
 const audio = document.getElementById("audioPlayer");
