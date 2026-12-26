@@ -56,8 +56,8 @@ function endRun(completed = false) {
     savedRuns.push(run);
     localStorage.setItem("chopinRuns", JSON.stringify(savedRuns));
   }
-  document.getElementById("summaryEyebrow").textContent = completed ? "Очередь пройдена" : "Викторина завершена";
-  document.getElementById("summaryTitle").textContent = completed ? "Отличная работа!" : "Викторина завершена досрочно";
+  document.getElementById("summaryEyebrow").textContent = completed ? "Очередь пройдена полностью" : "Очередь прервана";
+  document.getElementById("summaryTitle").textContent = "Викторина завершена";
   document.getElementById("summaryMessage").textContent = total
     ? `Вы прошли ${total} из ${runQueue.length} раундов.`
     : "В этой викторине пока нет завершённых раундов.";
@@ -193,11 +193,11 @@ document.getElementById("submitAnswerBtn").onclick = () => {
       bestStreak = streak;
       localStorage.setItem("chopinBestStreak", bestStreak);
     }
-    titleEl.textContent = "Верно! Серия продолжается!";
+    titleEl.textContent = "Вы совершенно правы!";
     detailsEl.textContent = `Это действительно ${expectedStr}`;
   } else {
     streak = 0;
-    titleEl.textContent = "Ошибка! Серия сброшена.";
+    titleEl.textContent = "К сожалению, нет.";
     detailsEl.textContent = `Правильный ответ: ${expectedStr} · Ваш ответ: ${formatAnswer(selectedGenre, userOpus, userNum)}`;
   }
 
