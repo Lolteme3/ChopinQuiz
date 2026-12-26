@@ -44,6 +44,10 @@ function endRun(completed = false) {
   document.querySelector(".game-main").classList.remove("round-intro-active");
   document.getElementById("listeningStage").classList.remove("round-intro-active");
   activeRun = false;
+  const resultBanner = document.getElementById("resultBanner");
+  setTimeout(() => {
+    if (!activeRun) resultBanner.classList.remove("is-visible");
+  }, 1400);
   const total = roundResults.length;
   const correct = roundResults.filter(result => result.isCorrect).length;
   const run = {
@@ -147,7 +151,6 @@ function nextRound() {
   roundNumber++;
 
   document.getElementById("roundLabel").textContent = `Раунд #${roundNumber}`;
-  document.getElementById("roundIntroNumber").textContent = `Раунд ${String(roundNumber).padStart(2, "0")}`;
   document.querySelector(".game-main").classList.add("round-intro-active");
   document.querySelector(".game-main").classList.remove("round-ready");
   document.getElementById("listeningStage").classList.add("round-intro-active");

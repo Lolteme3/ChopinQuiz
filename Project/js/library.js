@@ -3,24 +3,26 @@ async function refreshTracksUI() {
   folderSettings = new Map((await getAllFolderSettings()).map(setting => [setting.path, setting]));
   trackCountEl.textContent = getEligibleTracks().length;
   const listEl = document.getElementById("trackList");
-  listEl.innerHTML = "";
 
-  const root = { path: "", name: "", children: new Map(), tracks: [] };
-  tracks.forEach(track => {
-    const path = track.folderPath || "";
-    let current = root;
-    let currentPath = "";
-    path.split("/").filter(Boolean).forEach(name => {
-      currentPath = currentPath ? `${currentPath}/${name}` : name;
-      if (!current.children.has(name)) {
-        current.children.set(name, { path: currentPath, name, children: new Map(), tracks: [] });
-      }
-      current = current.children.get(name);
+  const renderList = () => {
+    listEl.replaceChildren();
+
+    const root = { path: "", name: "", children: new Map(), tracks: [] };
+    tracks.forEach(track => {
+      const path = track.folderPath || "";
+      let current = root;
+      let currentPath = "";
+      path.split("/").filter(Boolean).forEach(name => {
+        currentPath = currentPath ? `${currentPath}/${name}` : name;
+        if (!current.children.has(name)) {
+          current.children.set(name, { path: currentPath, name, children: new Map(), tracks: [] });
+        }
+        current = current.children.get(name);
+      });
+      current.tracks.push(track);
     });
-    current.tracks.push(track);
-  });
 
-  function renderFolder(node) {
+    function renderFolder(node) {
       const path = node.path;
       const setting = folderSettings.get(path) || { path, enabled: true, solo: false };
       const folder = document.createElement("details");
@@ -210,19 +212,26 @@ async function refreshTracksUI() {
         });
       folder.append(summary, content);
       return folder;
-  }
+    }
 
-  function countTracks(node) {
-    return node.tracks.length + Array.from(node.children.values()).reduce((count, child) => count + countTracks(child), 0);
-  }
+    function countTracks(node) {
+      return node.tracks.length + Array.from(node.children.values()).reduce((count, child) => count + countTracks(child), 0);
+    }
 
-  if (root.tracks.length > 0) {
-    listEl.appendChild(renderFolder({ ...root, children: new Map() }));
+    if (root.tracks.length > 0) {
+      listEl.appendChild(renderFolder({ ...root, children: new Map() }));
+    }
+    Array.from(root.children.values())
+      .sort((a, b) => a.name.localeCompare(b.name, "ru", { numeric: true, sensitivity: "base" }))
+      .forEach(child => listEl.appendChild(renderFolder(child)));
+    updateFolderStickyOffsets(listEl);
+  };
+
+  if (listEl.childElementCount > 0 && typeof document.startViewTransition === "function") {
+    document.startViewTransition(renderList);
+  } else {
+    renderList();
   }
-  Array.from(root.children.values())
-    .sort((a, b) => a.name.localeCompare(b.name, "ru", { numeric: true, sensitivity: "base" }))
-    .forEach(child => listEl.appendChild(renderFolder(child)));
-  updateFolderStickyOffsets(listEl);
 }
 
 function updateFolderStickyOffsets(listEl) {

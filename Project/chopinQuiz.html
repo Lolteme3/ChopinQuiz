@@ -27,19 +27,12 @@
       <div class="card game-shell" id="gameShell">
         <div id="startScreen" class="start-screen">
           <div class="hero-copy">
-            <span class="eyebrow">ФРЕДЕРИК ШОПЕН · МУЗЫКАЛЬНАЯ ВИКТОРИНА</span>
-            <h2>Угадайте<br><em>произведение.</em></h2>
-            <p>Узнайте музыку по звучанию. Выберите жанр, укажите опус и номер — и проверьте, насколько хорошо вы знаете Шопена.</p>
+            <h2>Готовы проверить свой слух?</h2>
+            <p>Один за другим будут играть 10-секундные отрывки произведений. Угадайте жанр, опус и номер произведения чтобы сохранить серию</p>
             <div class="start-meta">
-              <span class="stat-box"><span class="queue-indicator" aria-hidden="true"></span> В очереди <strong id="trackCount">0</strong> треков</span>
+              <span class="stat-box"><span class="queue-indicator" aria-hidden="true"></span> В очереди <strong id="trackCount">0</strong> произведений</span>
             </div>
             <button id="startRunBtn" class="primary start-button" type="button">Начать викторину <span aria-hidden="true">→</span></button>
-          </div>
-          <div class="hero-aside" aria-hidden="true">
-            <span class="hero-index">№ 01 <i></i> ПОЛЬША, 1810</span>
-            <div class="hero-equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <span class="hero-caption">«Музыка — это язык,<br>который говорит душе»</span>
-            <span class="hero-signature">F. Chopin</span>
           </div>
         </div>
 
@@ -56,8 +49,7 @@
             </div>
             <section id="listeningStage" class="listening-stage round-intro-active" aria-label="Звучит музыкальный фрагмент">
               <div class="intro-heading">
-                <span class="eyebrow">НАЧАЛО РАУНДА</span>
-                <h2 id="roundIntroNumber">Раунд 01</h2>
+                <h2>Что вы думаете?</h2>
               </div>
               <div class="player-box" id="playerBox">
                 <div class="progress-wrap" id="progressBar" title="Нажмите, чтобы перемотать внутри 10 секунд">
@@ -100,10 +92,6 @@
               <div class="answer-actions">
                 <button id="submitAnswerBtn" class="primary" type="button">Проверить ответ <span aria-hidden="true">→</span></button>
                 <button id="nextRoundBtn" class="primary action-hidden" type="button">Следующий раунд <span aria-hidden="true">→</span></button>
-              </div>
-              <div id="resultBanner" class="result-banner" aria-live="polite">
-                <div class="result-title" id="resultTitle"></div>
-                <div id="resultDetails"></div>
               </div>
             </section>
           </section>
@@ -172,6 +160,11 @@
       </div>
     </section>
   </main>
+</div>
+
+<div id="resultBanner" class="result-banner" aria-live="polite">
+  <div class="result-title" id="resultTitle"></div>
+  <div id="resultDetails"></div>
 </div>
 
 <audio id="audioPlayer"></audio>
